@@ -1,6 +1,5 @@
 package com.SG.Stealth.Garage.API.services;
 
-import com.SG.Stealth.Garage.API.DTO.UserDTO;
 import com.SG.Stealth.Garage.API.controllers.exceptions.DatabaseException;
 import com.SG.Stealth.Garage.API.controllers.exceptions.ResourceNotFoundException;
 import com.SG.Stealth.Garage.API.entities.User;
@@ -20,12 +19,16 @@ import java.util.Optional;
 public class UserService {
 
     private UserRepository repository;
-
     private PasswordEncoder passwordEncoder;
-
     private List<String> adminEmails;
 
     public record UserRequestDTO(String name, String email, String phoneNumber, String password) {}
+
+    public record UserResponseDTO(Long id, String name, String email, String phoneNumber, UserRole role) {
+        public UserResponseDTO(User user) {
+            this(user.getId(), user.getName(), user.getEmail(), user.getPhoneNumber(), user.getRole());
+        }
+    }
 
     public UserService(UserRepository repository,
                        PasswordEncoder passwordEncoder,
@@ -48,18 +51,21 @@ public class UserService {
         obj.setPassword(passwordEncoder.encode(obj.getPassword()));
         if (adminEmails.contains(obj.getEmail())) {
             obj.setRole(UserRole.ADMIN);
-        }else{
+        } else {
             obj.setRole(UserRole.USER);
         }
         return repository.save(obj);
     }
 
-    public User update(Long id, User obj){
+    public User update(Long id, User obj, User loggedUser){
+        if (!id.equals(loggedUser.getId()) && loggedUser.getRole() != UserRole.ADMIN) {
+            throw new RuntimeException("Access Denied: You do not have permission to modify this account.");
+        }
         try {
             User entity = repository.getReferenceById(id);
             updateData(entity, obj);
             return repository.save(entity);
-        }catch (EntityNotFoundException e){
+        } catch (EntityNotFoundException e){
             throw new ResourceNotFoundException(id);
         }
     }
@@ -76,16 +82,10 @@ public class UserService {
         }
         try {
             repository.deleteById(id);
-        }catch (EmptyResultDataAccessException e){
+        } catch (EmptyResultDataAccessException e){
             throw new ResourceNotFoundException(id);
-        }catch (DataIntegrityViolationException e){
-            throw new DatabaseException(e.getMessage());
-        }
-    }
-
-    public record UserResponseDTO(Long id, String name, String email, String phoneNumber, UserRole role) {
-        public UserResponseDTO(User user) {
-            this(user.getId(), user.getName(), user.getEmail(), user.getPhoneNumber(), user.getRole());
+        } catch (DataIntegrityViolationException e){
+            throw new DatabaseException("Cannot delete user. Data integrity violation.");
         }
     }
 }

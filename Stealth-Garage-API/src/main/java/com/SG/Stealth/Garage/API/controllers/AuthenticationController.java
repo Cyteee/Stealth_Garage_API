@@ -2,7 +2,6 @@ package com.SG.Stealth.Garage.API.controllers;
 
 import com.SG.Stealth.Garage.API.DTO.AuthenticationDTO;
 import com.SG.Stealth.Garage.API.DTO.LoginResponseDTO;
-import com.SG.Stealth.Garage.API.DTO.UserDTO;
 import com.SG.Stealth.Garage.API.config.security.TokenService;
 import com.SG.Stealth.Garage.API.entities.User;
 import com.SG.Stealth.Garage.API.services.UserService;
@@ -14,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
