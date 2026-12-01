@@ -57,8 +57,8 @@ public class AuthenticationController {
     @ApiResponse(responseCode = "400", description = "Invalid input data")
     @ApiResponse(responseCode = "404", description = "Resource not found")
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@RequestBody UserDTO objDto) {
-        User obj = userService.fromDTO(objDto);
+    public ResponseEntity<Void> register(@RequestBody UserService.UserRequestDTO dto) {
+        User obj = new User(null, dto.name(), dto.email(), dto.phoneNumber(), dto.password());
         obj = userService.insert(obj);
         URI uri = ServletUriComponentsBuilder.fromCurrentContextPath().path("/users/{id}").buildAndExpand(obj.getId()).toUri();
         return ResponseEntity.created(uri).build();
