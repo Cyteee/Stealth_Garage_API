@@ -39,7 +39,7 @@ public class VehicleControllerTest {
         veiculoFalso.setId(idBuscado);
         veiculoFalso.setBrandAndName("Fiat Marea");
 
-        Mockito.when(vehicleService.findById(idBuscado)).thenReturn(veiculoFalso);
+        Mockito.when(vehicleService.findByIdAndOwner(Mockito.eq(idBuscado), Mockito.any())).thenReturn(veiculoFalso);
 
         mockMvc.perform(MockMvcRequestBuilders.get("/vehicles/{id}", idBuscado)
                 .accept(MediaType.APPLICATION_JSON))
@@ -52,7 +52,7 @@ public class VehicleControllerTest {
     void deveRetornarStatus404QuandoVeiculoNaoExistir() throws Exception {
         Long idInexistente = 83L;
 
-        Mockito.when(vehicleService.findById(idInexistente))
+        Mockito.when(vehicleService.findByIdAndOwner(Mockito.eq(idInexistente), Mockito.any()))
                 .thenThrow(new ResourceNotFoundException(idInexistente));
 
         mockMvc.perform(MockMvcRequestBuilders.get("/vehicles/{id}", idInexistente)

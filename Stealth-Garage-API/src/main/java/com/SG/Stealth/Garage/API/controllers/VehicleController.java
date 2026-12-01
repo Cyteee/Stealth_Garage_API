@@ -1,6 +1,5 @@
 package com.SG.Stealth.Garage.API.controllers;
 
-import com.SG.Stealth.Garage.API.DTO.VehicleDTO;
 import com.SG.Stealth.Garage.API.DTO.VehicleRequestDTO;
 import com.SG.Stealth.Garage.API.DTO.VehicleResponseDTO;
 import com.SG.Stealth.Garage.API.entities.Vehicle;
