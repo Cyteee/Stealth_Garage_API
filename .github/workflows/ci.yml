@@ -19,3 +19,5 @@ jobs:
       - name: Rodar testes com Maven
         working-directory: ./Stealth-Garage-API
         run: mvn clean test
+      - name: Montar imagem Docker
+        run: docker build -t stealth-garage-api ./Stealth-Garage-API
