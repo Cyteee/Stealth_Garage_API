@@ -63,4 +63,20 @@ public class UserServiceTest {
         Mockito.verify(passwordEncoder, Mockito.times(1)).encode("senha123");
         Mockito.verify(userRepository, Mockito.times(1)).save(user);
     }
+
+    @Test
+    void naoDeveCadastrarEmailJaExistente() {
+        User existente = new User();
+        existente.setEmail("cliente@teste.com");
+        Mockito.when(userRepository.findByEmail("cliente@teste.com")).thenReturn(existente);
+
+        User novo = new User();
+        novo.setEmail("cliente@teste.com");
+        novo.setPassword("senha123");
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.SG.Stealth.Garage.API.controllers.exceptions.DatabaseException.class,
+                () -> userService.insert(novo));
+        Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
+    }
 }

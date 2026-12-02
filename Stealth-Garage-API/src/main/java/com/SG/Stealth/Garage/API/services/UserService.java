@@ -48,6 +48,12 @@ public class UserService {
     }
 
     public User insert(User obj) {
+        if (obj.getEmail() == null || obj.getEmail().isBlank()) {
+            throw new DatabaseException("Email is required.");
+        }
+        if (repository.findByEmail(obj.getEmail()) != null) {
+            throw new DatabaseException("Email already registered.");
+        }
         obj.setPassword(passwordEncoder.encode(obj.getPassword()));
         if (adminEmails.contains(obj.getEmail())) {
             obj.setRole(UserRole.ADMIN);
